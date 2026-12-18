@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>601</title>
+<meta name="theme-color" content="#003B36">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="601">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  html, body { margin: 0; height: 100%; background: #003B36; }
+  body { display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); box-sizing: border-box; }
+  iframe { flex: 1; border: 0; width: 100%; display: block; background: #F6F4EE; }
+</style>
+</head>
+<body>
+<iframe id="app" title="601" allow="clipboard-write"></iframe>
+<script>
+  // The 601 planning app runs on Google Apps Script; this page shows it full screen
+  // and remembers the family code on this device, so it is not asked again.
+  var APP = 'https://script.google.com/macros/s/AKfycbykJ0y7r1xoSIjI-6-gwNmGieq71KD6-rZxJFxq-Bv-QYubPzBRvvVObGUROzF3UcyP/exec';
+  var q = new URLSearchParams(location.search);
+  var code = q.get('k') || '';
+  try { if (!code) code = localStorage.getItem('601code') || ''; } catch (e) {}
+  var p = new URLSearchParams();
+  if (code) p.set('k', code);
+  if (q.get('page')) p.set('page', q.get('page'));
+  document.getElementById('app').src = APP + (p.toString() ? '?' + p.toString() : '');
+
+  window.addEventListener('message', function (e) {
+    var host = '';
+    try { host = new URL(e.origin).hostname; } catch (x) { return; }
+    if (!/\.googleusercontent\.com$/.test(host)) return;
+    var d = e.data || {};
+    if (d.app601 !== 'code') return;
+    var c = String(d.code || '');
+    try { if (c) localStorage.setItem('601code', c); else localStorage.removeItem('601code'); } catch (x) {}
+    var u = new URL(location.href);
+    if (c) u.searchParams.set('k', c); else u.searchParams.delete('k');
+    u.searchParams.delete('page');
+    history.replaceState(null, '', u.toString());
+  });
+</script>
+</body>
+</html>
