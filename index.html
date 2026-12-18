@@ -22,11 +22,18 @@
 <iframe id="app" title="601" allow="clipboard-write"></iframe>
 <script>
   // The 601 planning app runs on Google Apps Script; this page shows it full screen
-  // and remembers the family code on this device, so it is not asked again.
+  // and remembers the family code on this device (never in the address), so it is asked only once.
   var APP = 'https://script.google.com/macros/s/AKfycbykJ0y7r1xoSIjI-6-gwNmGieq71KD6-rZxJFxq-Bv-QYubPzBRvvVObGUROzF3UcyP/exec';
   var q = new URLSearchParams(location.search);
-  var code = q.get('k') || '';
-  try { if (!code) code = localStorage.getItem('601code') || ''; } catch (e) {}
+  var code = '';
+  try { code = localStorage.getItem('601code') || ''; } catch (e) {}
+  // An older link may still carry the code (?k=): keep it on the device, then take it out of the address.
+  if (q.get('k')) {
+    if (!code) code = q.get('k');
+    try { localStorage.setItem('601code', code); } catch (e) {}
+    var clean = new URL(location.href); clean.searchParams.delete('k');
+    history.replaceState(null, '', clean.toString());
+  }
   var p = new URLSearchParams();
   if (code) p.set('k', code);
   if (q.get('page')) p.set('page', q.get('page'));
@@ -41,7 +48,7 @@
     var c = String(d.code || '');
     try { if (c) localStorage.setItem('601code', c); else localStorage.removeItem('601code'); } catch (x) {}
     var u = new URL(location.href);
-    if (c) u.searchParams.set('k', c); else u.searchParams.delete('k');
+    u.searchParams.delete('k');
     u.searchParams.delete('page');
     history.replaceState(null, '', u.toString());
   });
