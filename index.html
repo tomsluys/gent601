@@ -37,6 +37,7 @@
   var p = new URLSearchParams();
   if (code) p.set('k', code);
   if (q.get('page')) p.set('page', q.get('page'));
+  if (q.get('m')) p.set('m', q.get('m')); // personal change-or-cancel link from the confirmation email
   document.getElementById('app').src = APP + (p.toString() ? '?' + p.toString() : '');
 
   window.addEventListener('message', function (e) {
@@ -50,6 +51,7 @@
     var u = new URL(location.href);
     u.searchParams.delete('k');
     u.searchParams.delete('page');
+    u.searchParams.delete('m');
     history.replaceState(null, '', u.toString());
   });
 </script>
